@@ -1,3 +1,4 @@
+import os
 import random
 from bot import Bot
 from pyrogram import filters
@@ -33,13 +34,16 @@ async def sticker(_, message: Message):
 
     extension = ".webm" if message.sticker.is_video else ".webp"
     file_name = f"{random.randint(10_000_000, 99_999_999)}{extension}"
-    path = await message.download(file_name)
+    file_path = await message.download(file_name)
     await message.reply(f"Emoji: `{message.sticker.emoji}`")
-    await message.reply_document(path, force_document=True)
+    await message.reply_document(file_path, force_document=True)
 
     if not message.sticker.is_video:
-        output_path = await convert(path)
+        output_path = await convert(file_path)
         await message.reply_document(output_path, force_document=True)
+        os.remove(output_path)
+
+    os.remove(file_path)
 
 
 __all__ = ("sticker",)
